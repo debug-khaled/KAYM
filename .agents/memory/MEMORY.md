@@ -1,0 +1,1 @@
+- [NestJS migration](nestjs-migration.md) — api-server migrated from Express to NestJS; key build/runtime quirks documented.

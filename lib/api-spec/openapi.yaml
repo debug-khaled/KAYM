@@ -1,0 +1,635 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: PC Compare — AI-powered PC equipment price comparison across global stores
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: products
+    description: PC components and equipment
+  - name: stores
+    description: PC stores worldwide
+  - name: categories
+    description: Product categories
+  - name: compare
+    description: Product price comparison
+  - name: deals
+    description: Best deals and discounts
+  - name: ai
+    description: AI-powered assistant
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List all product categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  /stores:
+    get:
+      operationId: listStores
+      tags: [stores]
+      summary: List all available stores
+      parameters:
+        - name: region
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of stores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Store"
+
+  /products/search:
+    get:
+      operationId: searchProducts
+      tags: [products]
+      summary: Search for PC products
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+        - name: region
+          in: query
+          schema:
+            type: string
+        - name: brand
+          in: query
+          schema:
+            type: string
+        - name: inStock
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductSearchResult"
+
+  /products/trending:
+    get:
+      operationId: getTrendingProducts
+      tags: [products]
+      summary: Get trending products across all stores
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Trending products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get product details with store listings
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product with listings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /compare:
+    post:
+      operationId: compareProducts
+      tags: [compare]
+      summary: Compare multiple products side by side
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompareInput"
+      responses:
+        "200":
+          description: Comparison result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompareResult"
+
+  /deals:
+    get:
+      operationId: getDeals
+      tags: [deals]
+      summary: Get current best deals across all stores
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: region
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Best deals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Deal"
+
+  /summary:
+    get:
+      operationId: getPriceSummary
+      tags: [products]
+      summary: Dashboard summary — totals, averages, category breakdown
+      responses:
+        "200":
+          description: Price summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PriceSummary"
+
+  /builds:
+    get:
+      operationId: listBuilds
+      tags: [compare]
+      summary: Get curated pre-built PC configurations
+      parameters:
+        - name: budget
+          in: query
+          schema:
+            type: string
+        - name: useCase
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Pre-built configurations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BuildRecommendation"
+
+  /ai/query:
+    post:
+      operationId: aiQuery
+      tags: [ai]
+      summary: Ask the AI assistant about PC builds, parts, and deals
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiQueryInput"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiResponse"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+        productCount:
+          type: integer
+      required:
+        - id
+        - name
+        - slug
+
+    Store:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        country:
+          type: string
+        region:
+          type: string
+        currency:
+          type: string
+        logoUrl:
+          type: ["string", "null"]
+        websiteUrl:
+          type: string
+        productCount:
+          type: integer
+      required:
+        - id
+        - name
+        - country
+        - region
+        - currency
+        - websiteUrl
+
+    StoreListingItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        storeId:
+          type: integer
+        storeName:
+          type: string
+        storeCountry:
+          type: string
+        storeRegion:
+          type: string
+        price:
+          type: number
+        currency:
+          type: string
+        priceUsd:
+          type: number
+        inStock:
+          type: boolean
+        productUrl:
+          type: string
+        lastUpdated:
+          type: string
+      required:
+        - id
+        - storeId
+        - storeName
+        - storeCountry
+        - storeRegion
+        - price
+        - currency
+        - priceUsd
+        - inStock
+        - productUrl
+        - lastUpdated
+
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        brand:
+          type: string
+        category:
+          type: string
+        categorySlug:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        description:
+          type: string
+        specs:
+          type: object
+          additionalProperties:
+            type: string
+        lowestPriceUsd:
+          type: ["number", "null"]
+        highestPriceUsd:
+          type: ["number", "null"]
+        storeCount:
+          type: integer
+        rating:
+          type: ["number", "null"]
+      required:
+        - id
+        - name
+        - brand
+        - category
+        - categorySlug
+        - description
+        - specs
+        - storeCount
+
+    ProductDetail:
+      type: object
+      properties:
+        product:
+          $ref: "#/components/schemas/Product"
+        listings:
+          type: array
+          items:
+            $ref: "#/components/schemas/StoreListingItem"
+        priceHistoryUsd:
+          type: array
+          items:
+            $ref: "#/components/schemas/PricePoint"
+        similarProducts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+      required:
+        - product
+        - listings
+        - priceHistoryUsd
+        - similarProducts
+
+    PricePoint:
+      type: object
+      properties:
+        date:
+          type: string
+        priceUsd:
+          type: number
+      required:
+        - date
+        - priceUsd
+
+    ProductSearchResult:
+      type: object
+      properties:
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        total:
+          type: integer
+        page:
+          type: integer
+      required:
+        - products
+        - total
+        - page
+
+    CompareInput:
+      type: object
+      properties:
+        productIds:
+          type: array
+          items:
+            type: integer
+      required:
+        - productIds
+
+    CompareResult:
+      type: object
+      properties:
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductDetail"
+        aiSummary:
+          type: string
+        bestValueProductId:
+          type: ["integer", "null"]
+        cheapestProductId:
+          type: ["integer", "null"]
+      required:
+        - products
+        - aiSummary
+
+    Deal:
+      type: object
+      properties:
+        id:
+          type: integer
+        product:
+          $ref: "#/components/schemas/Product"
+        storeName:
+          type: string
+        storeCountry:
+          type: string
+        originalPriceUsd:
+          type: number
+        salePriceUsd:
+          type: number
+        discountPercent:
+          type: number
+        productUrl:
+          type: string
+        expiresAt:
+          type: ["string", "null"]
+      required:
+        - id
+        - product
+        - storeName
+        - storeCountry
+        - originalPriceUsd
+        - salePriceUsd
+        - discountPercent
+        - productUrl
+
+    PriceSummary:
+      type: object
+      properties:
+        totalProducts:
+          type: integer
+        totalStores:
+          type: integer
+        totalRegions:
+          type: integer
+        averagePriceByCategory:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryPriceAvg"
+        topDealsCount:
+          type: integer
+        lastUpdated:
+          type: string
+      required:
+        - totalProducts
+        - totalStores
+        - totalRegions
+        - averagePriceByCategory
+        - topDealsCount
+        - lastUpdated
+
+    CategoryPriceAvg:
+      type: object
+      properties:
+        category:
+          type: string
+        avgPriceUsd:
+          type: number
+        productCount:
+          type: integer
+      required:
+        - category
+        - avgPriceUsd
+        - productCount
+
+    BuildRecommendation:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        useCase:
+          type: string
+        budgetLabel:
+          type: string
+        totalPriceUsd:
+          type: number
+        components:
+          type: array
+          items:
+            $ref: "#/components/schemas/BuildComponent"
+        description:
+          type: string
+      required:
+        - id
+        - name
+        - useCase
+        - budgetLabel
+        - totalPriceUsd
+        - components
+        - description
+
+    BuildComponent:
+      type: object
+      properties:
+        role:
+          type: string
+        product:
+          $ref: "#/components/schemas/Product"
+        priceUsd:
+          type: number
+      required:
+        - role
+        - product
+        - priceUsd
+
+    AiQueryInput:
+      type: object
+      properties:
+        question:
+          type: string
+        context:
+          type: ["string", "null"]
+        budget:
+          type: ["number", "null"]
+        region:
+          type: ["string", "null"]
+      required:
+        - question
+
+    AiResponse:
+      type: object
+      properties:
+        answer:
+          type: string
+        recommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        followUpQuestions:
+          type: array
+          items:
+            type: string
+        sources:
+          type: array
+          items:
+            type: string
+      required:
+        - answer
+        - recommendations
+        - followUpQuestions
+        - sources
