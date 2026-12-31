@@ -4,12 +4,14 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useAuth } from "@/contexts/AuthContext";
 
 export function Navbar() {
   const [location, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [isDark, setIsDark] = useState(true);
   const { lang, setLang, t } = useLanguage();
+  const { user, logout, loading } = useAuth();
 
   useEffect(() => {
     // Default to dark mode if not set
@@ -81,7 +83,7 @@ export function Navbar() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <form onSubmit={handleSearch} className="hidden lg:flex relative w-64">
             <Search className="absolute start-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input 
@@ -92,12 +94,40 @@ export function Navbar() {
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </form>
+
           <Button variant="outline" size="sm" onClick={toggleLanguage} className="rounded-full px-3 font-semibold">
             {lang === 'en' ? 'عربي' : 'EN'}
           </Button>
+
           <Button variant="ghost" size="icon" onClick={toggleTheme} className="rounded-full">
             {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </Button>
+
+          {!loading && (
+            user ? (
+              <div className="flex items-center gap-2">
+                <span className="hidden sm:inline text-sm font-medium text-foreground">
+                  {user.name}
+                </span>
+                <Button variant="outline" size="sm" onClick={logout}>
+                  {lang === 'en' ? 'Log Out' : 'خروج'}
+                </Button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Button variant="ghost" size="sm" asChild>
+                  <Link href="/login">
+                    {lang === 'en' ? 'Log In' : 'دخول'}
+                  </Link>
+                </Button>
+                <Button size="sm" asChild>
+                  <Link href="/register">
+                    {lang === 'en' ? 'Sign Up' : 'حساب جديد'}
+                  </Link>
+                </Button>
+              </div>
+            )
+          )}
         </div>
       </div>
     </header>

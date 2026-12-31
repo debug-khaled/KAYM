@@ -100,7 +100,30 @@ export const translations = {
       notFound: "404 - Not Found",
       notFoundMsg: "The endpoint you're looking for doesn't exist in our database.",
       goHome: "Return to Home"
-    }
+    },
+
+    auth: {
+      loginTitle: "Welcome back",
+      loginSubtitle: "Sign in to your KAYM account",
+      registerTitle: "Create account",
+      registerSubtitle: "Join KAYM - Global Hardware Hub",
+      nameLabel: "Name",
+      namePlaceholder: "Khaled",
+      emailLabel: "Email",
+      emailPlaceholder: "you@example.com",
+      passwordLabel: "Password",
+      passwordPlaceholder: "••••••••",
+      passwordHint: "At least 6 characters",
+      loginButton: "Log In",
+      loggingIn: "Signing in...",
+      registerButton: "Sign Up",
+      registering: "Creating account...",
+      noAccount: "Don't have an account?",
+      haveAccount: "Already have an account?",
+      loginFailed: "Login failed.",
+      registerFailed: "Registration failed.",
+      logout: "Log Out"
+    },
   },
   ar: {
     nav: {
@@ -201,6 +224,28 @@ export const translations = {
       notFound: "404 - غير موجود",
       notFoundMsg: "نقطة النهاية التي تبحث عنها غير موجودة في قاعدة بياناتنا.",
       goHome: "العودة إلى الرئيسية"
-    }
+    },
+    auth: {
+      loginTitle: "أهلاً بعودتك",
+      loginSubtitle: "سجّل الدخول إلى حسابك في كيم (KAYM)",
+      registerTitle: "إنشاء حساب جديد",
+      registerSubtitle: "انضم إلى KAYM - مركز الأجهزة العالمي",
+      nameLabel: "الاسم",
+      namePlaceholder: "خالد",
+      emailLabel: "البريد الإلكتروني",
+      emailPlaceholder: "you@example.com",
+      passwordLabel: "كلمة المرور",
+      passwordPlaceholder: "••••••••",
+      passwordHint: "6 أحرف على الأقل",
+      loginButton: "تسجيل الدخول",
+      loggingIn: "جاري تسجيل الدخول...",
+      registerButton: "إنشاء حساب",
+      registering: "جاري إنشاء الحساب...",
+      noAccount: "ليس لديك حساب؟",
+      haveAccount: "لديك حساب بالفعل؟",
+      loginFailed: "فشل تسجيل الدخول.",
+      registerFailed: "فشل إنشاء الحساب.",
+      logout: "تسجيل الخروج"
+    },
   }
 } as const satisfies Record<Lang, Record<string, any>>;
