@@ -14,6 +14,7 @@ import { CompareModule } from './compare/compare.module.js';
 import { BuildsModule } from './builds/builds.module.js';
 import { DealsModule } from './deals/deals.module.js';
 import { AiModule } from './ai/ai.module.js';
+import { AuthModule } from "./auth/auth.module";
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { AiModule } from './ai/ai.module.js';
     BuildsModule,
     DealsModule,
     AiModule,
+    AuthModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
