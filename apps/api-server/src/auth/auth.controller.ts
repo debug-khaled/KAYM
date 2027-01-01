@@ -14,6 +14,8 @@ import {
   type LoginDto,
   type RegisterDto,
 } from "./auth.dto";
+import { Patch } from "@nestjs/common"; // add to existing @nestjs/common import
+import { updateProfileSchema, type UpdateProfileDto } from "./auth.dto";
 
 @Controller("auth")
 export class AuthController {
@@ -34,5 +36,13 @@ export class AuthController {
   @Get("me")
   me(@Headers("authorization") authHeader?: string) {
     return this.authService.me(authHeader);
+  }
+
+  @Patch("me")
+  updateProfile(
+    @Headers("authorization") authHeader: string | undefined,
+    @Body(new ZodValidationPipe(updateProfileSchema)) body: UpdateProfileDto,
+  ) {
+    return this.authService.updateProfile(authHeader, body);
   }
 }

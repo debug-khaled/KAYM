@@ -10,7 +10,7 @@ import { eq } from "drizzle-orm";
 import { users } from "@workspace/db";
 import { DRIZZLE_DB } from "../database/database.constants";
 import type { DrizzleDb } from "../database/drizzle.types";
-import type { LoginDto, RegisterDto } from "./auth.dto";
+import type { LoginDto, RegisterDto, UpdateProfileDto } from "./auth.dto";
 
 const JWT_SECRET = process.env.JWT_SECRET || "dev-only-change-me";
 const JWT_EXPIRES_IN = "7d";
@@ -86,6 +86,18 @@ export class AuthService {
     };
   }
 
+  async updateProfile(authHeader: string | undefined, dto: UpdateProfileDto) {
+    const { user: current } = await this.me(authHeader);
+
+    const [updated] = await this.db
+      .update(users)
+      .set({ name: dto.name })
+      .where(eq(users.id, current.id))
+      .returning();
+
+    return { user: this.toPublicUser(updated) };
+  }
+
   async me(authHeader?: string) {
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       throw new UnauthorizedException("Missing or invalid token.");
@@ -98,6 +110,8 @@ export class AuthService {
         sub: number;
         email: string;
 };
+
+
     } catch {
       throw new UnauthorizedException("Invalid or expired token.");
     }

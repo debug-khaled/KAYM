@@ -106,9 +106,12 @@ export function Navbar() {
           {!loading && (
             user ? (
               <div className="flex items-center gap-2">
-                <span className="hidden sm:inline text-sm font-medium text-foreground">
+                <Link
+                  href="/profile"
+                  className="hidden sm:inline text-sm font-medium text-foreground hover:text-primary transition-colors"
+                >
                   {user.name}
-                </span>
+                </Link>
                 <Button variant="outline" size="sm" onClick={logout}>
                   {lang === 'en' ? 'Log Out' : 'خروج'}
                 </Button>
